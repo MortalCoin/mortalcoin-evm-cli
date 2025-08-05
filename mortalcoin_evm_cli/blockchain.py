@@ -1022,3 +1022,284 @@ def validate_close_position_transaction(
         "nonce_match": True,
         "position_data": position_data
     }
+
+
+def cancel_game(
+    web3: Web3,
+    contract: Contract,
+    private_key: str,
+    game_id: int
+) -> str:
+    """
+    Cancel a game on the blockchain.
+    
+    Args:
+        web3: A Web3 instance.
+        contract: The contract instance.
+        private_key: The private key of the user.
+        game_id: The ID of the game to cancel.
+        
+    Returns:
+        The transaction hash.
+    """
+    # Get account from private key
+    account = web3.eth.account.from_key(private_key)
+    player_address = account.address
+    
+    # Prepare transaction parameters
+    tx_params = {
+        'from': player_address
+    }
+    
+    # Use the common transaction building, signing, and sending function
+    tx_hash, receipt = build_sign_send_transaction(
+        web3=web3,
+        contract_function=contract.functions.cancelGame(game_id),
+        private_key=private_key,
+        tx_params=tx_params
+    )
+    
+    return tx_hash
+
+
+def get_active_games(contract: Contract) -> int:
+    """
+    Get the number of active games.
+    
+    Args:
+        contract: The contract instance.
+        
+    Returns:
+        The number of active games.
+    """
+    return contract.functions.activeGames().call()
+
+
+def get_collected_fees(contract: Contract) -> int:
+    """
+    Get the total collected fees.
+    
+    Args:
+        contract: The contract instance.
+        
+    Returns:
+        The total collected fees in wei.
+    """
+    return contract.functions.collectedFees().call()
+
+
+def get_fee_bps(contract: Contract) -> int:
+    """
+    Get the fee basis points.
+    
+    Args:
+        contract: The contract instance.
+        
+    Returns:
+        The fee basis points.
+    """
+    return contract.functions.feeBps().call()
+
+
+def withdraw_fee(
+    web3: Web3,
+    contract: Contract,
+    private_key: str
+) -> str:
+    """
+    Withdraw collected fees.
+    
+    Args:
+        web3: A Web3 instance.
+        contract: The contract instance.
+        private_key: The private key of the owner.
+        
+    Returns:
+        The transaction hash.
+    """
+    # Get account from private key
+    account = web3.eth.account.from_key(private_key)
+    owner_address = account.address
+    
+    # Prepare transaction parameters
+    tx_params = {
+        'from': owner_address
+    }
+    
+    # Use the common transaction building, signing, and sending function
+    tx_hash, receipt = build_sign_send_transaction(
+        web3=web3,
+        contract_function=contract.functions.withdrawFee(),
+        private_key=private_key,
+        tx_params=tx_params
+    )
+    
+    return tx_hash
+
+
+def get_pool_stable_token(contract: Contract, pool_address: str) -> int:
+    """
+    Get the stable token for a pool.
+    
+    Args:
+        contract: The contract instance.
+        pool_address: The address of the pool.
+        
+    Returns:
+        The stable token type (0=USDC, 1=USDT, 2=DAI).
+    """
+    return contract.functions.getPoolStableToken(pool_address).call()
+
+
+def get_player_game_info(contract: Contract, player_address: str) -> Dict[str, Any]:
+    """
+    Get player game information.
+    
+    Args:
+        contract: The contract instance.
+        player_address: The address of the player.
+        
+    Returns:
+        A dictionary containing player game information.
+    """
+    # Call the playerGameInfo getter function
+    player_info = contract.functions.playerGameInfo(player_address).call()
+    
+    # Convert the result to a dictionary
+    # The playerGameInfo function returns a tuple with the following elements:
+    # (inGame, gameId, role)
+    return {
+        "inGame": player_info[0],
+        "gameId": player_info[1],
+        "role": player_info[2]
+    }
+
+
+def add_pool_to_whitelist(
+    web3: Web3,
+    contract: Contract,
+    private_key: str,
+    pool_address: str,
+    stable_token: int
+) -> str:
+    """
+    Add a pool to the whitelist.
+    
+    Args:
+        web3: A Web3 instance.
+        contract: The contract instance.
+        private_key: The private key of the owner.
+        pool_address: The address of the pool to add.
+        stable_token: The stable token type (0=USDC, 1=USDT, 2=DAI).
+        
+    Returns:
+        The transaction hash.
+    """
+    # Get account from private key
+    account = web3.eth.account.from_key(private_key)
+    owner_address = account.address
+    
+    # Prepare transaction parameters
+    tx_params = {
+        'from': owner_address
+    }
+    
+    # Use the common transaction building, signing, and sending function
+    tx_hash, receipt = build_sign_send_transaction(
+        web3=web3,
+        contract_function=contract.functions.addPoolToWhitelist(pool_address, stable_token),
+        private_key=private_key,
+        tx_params=tx_params
+    )
+    
+    return tx_hash
+
+
+def remove_pool_from_whitelist(
+    web3: Web3,
+    contract: Contract,
+    private_key: str,
+    pool_address: str
+) -> str:
+    """
+    Remove a pool from the whitelist.
+    
+    Args:
+        web3: A Web3 instance.
+        contract: The contract instance.
+        private_key: The private key of the owner.
+        pool_address: The address of the pool to remove.
+        
+    Returns:
+        The transaction hash.
+    """
+    # Get account from private key
+    account = web3.eth.account.from_key(private_key)
+    owner_address = account.address
+    
+    # Prepare transaction parameters
+    tx_params = {
+        'from': owner_address
+    }
+    
+    # Use the common transaction building, signing, and sending function
+    tx_hash, receipt = build_sign_send_transaction(
+        web3=web3,
+        contract_function=contract.functions.removePoolFromWhitelist(pool_address),
+        private_key=private_key,
+        tx_params=tx_params
+    )
+    
+    return tx_hash
+
+
+def is_pool_whitelisted(contract: Contract, pool_address: str) -> bool:
+    """
+    Check if a pool is whitelisted.
+    
+    Args:
+        contract: The contract instance.
+        pool_address: The address of the pool to check.
+        
+    Returns:
+        True if the pool is whitelisted, False otherwise.
+    """
+    return contract.functions.isPoolWhitelisted(pool_address).call()
+
+
+def update_backend_address(
+    web3: Web3,
+    contract: Contract,
+    private_key: str,
+    new_backend_address: str
+) -> str:
+    """
+    Update the backend address.
+    
+    Args:
+        web3: A Web3 instance.
+        contract: The contract instance.
+        private_key: The private key of the owner.
+        new_backend_address: The new backend address.
+        
+    Returns:
+        The transaction hash.
+    """
+    # Get account from private key
+    account = web3.eth.account.from_key(private_key)
+    owner_address = account.address
+    
+    # Prepare transaction parameters
+    tx_params = {
+        'from': owner_address
+    }
+    
+    # Use the common transaction building, signing, and sending function
+    tx_hash, receipt = build_sign_send_transaction(
+        web3=web3,
+        contract_function=contract.functions.updateBackendAddress(new_backend_address),
+        private_key=private_key,
+        tx_params=tx_params
+    )
+    
+    return tx_hash
